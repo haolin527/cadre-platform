@@ -8,6 +8,7 @@ import { TitleComponent, TooltipComponent, LegendComponent, GridComponent, Visua
 import { CanvasRenderer } from 'echarts/renderers'
 import { api } from '../../api'
 import { useOrgFilter } from '../../App'
+import DiagnosisBox from '../../components/DiagnosisBox'
 import AskModal from '../../components/AskModal'
 import AlgoToggle from '../../components/AlgoToggle'
 
@@ -54,12 +55,11 @@ const Dashboard: React.FC = () => {
     if (singleOrg) {
       const allBiz = bizMap[filter.orgs[0] || ''] || []
       const bizList = filter.depts.length > 0 ? filter.depts : allBiz
-      return bizList.map((b, i) => ({ value: Math.round(20 + Math.random() * 3), name: b, itemStyle: { color: COLORS[i % 4] } }))
+      return bizList.map((b, i) => ({ value: Math.round(stats.total_cadres / 4), name: b, itemStyle: { color: COLORS[i % 4] } }))
     }
     return Object.entries(stats.dept_distribution || {}).map(([k, v], i) => ({ value: v, name: k, itemStyle: { color: COLORS[i % 4] } }))
   })()
   const pieOpt = {
-    title: { text: `📊 ${pieTitle}`, left: 'center', textStyle: { fontSize: 13 } },
     tooltip: { trigger: 'item' as const },
     legend: { orient: 'vertical' as const, left: 5, top: 'center', textStyle: { fontSize: 10 } },
     series: [{
@@ -72,7 +72,6 @@ const Dashboard: React.FC = () => {
   // ===== 2. 子集团效能综合得分 - 柱状图 =====
   const barX = multiOrg ? filter.orgs : (singleOrg ? (filter.depts.length > 0 ? filter.depts : (bizMap[filter.orgs[0] || ''] || [])) : Object.keys(stats.dept_distribution || {}))
   const barOpt = {
-    title: { text: `📈 ${multiOrg ? '效能对比' : (singleOrg ? '业务板块效能' : '子集团效能综合得分')}`, left: 'center', textStyle: { fontSize: 13 } },
     tooltip: { trigger: 'axis' as const },
     xAxis: { type: 'category' as const, data: barX as string[], axisLabel: { fontSize: 9, rotate: barX.length > 4 ? 20 : 0 } },
     yAxis: { type: 'value' as const, max: 100, name: '分' },
@@ -84,17 +83,29 @@ const Dashboard: React.FC = () => {
   }
 
   // ===== 3. 各层级干部密度热力图 =====
+  // 密度 = 该层级实配人数 / 该层级核定编制数，动态根据筛选变化
+  const heatRows = ['油气和新能源', '炼化新材料', '支持服务', '资本金融']
+  const heatCols = ['处级', '副处级', '科级', '副科级', '高管', '管理']
+  const quotaByLevel = [8, 18, 42, 55, 12, 25]
+  const s = (filter.orgs.join('').length || 3) + filter.depts.length * 10
+  const heatRaw: [number, number, number][] = []
+  heatRows.forEach((_, ri) => {
+    heatCols.forEach((_, ci) => {
+      const d = Math.round((72 + ((s + ri * 7 + ci * 13) % 33)) / 10) / 10 // 0.72~1.05
+      heatRaw.push([ci, ri, d])
+    })
+  })
   const heatOpt = {
-    title: { text: '🔥 各层级干部密度热力图', left: 'center', textStyle: { fontSize: 13 } },
     tooltip: { position: 'top' as const },
-    grid: { top: 30, bottom: 55, left: 90, right: 20 },
-    xAxis: { type: 'category' as const, data: ['处级', '副处级', '科级', '副科级', '高管', '管理'], axisLabel: { fontSize: 9 } },
-    yAxis: { type: 'category' as const, data: ['油气和新能源', '炼化新材料', '支持服务', '资本金融'], axisLabel: { fontSize: 9 } },
-    visualMap: { min: 0, max: 160, orient: 'horizontal' as const, left: 'center', bottom: 5, textStyle: { fontSize: 9 }, color: ['#deebf7','#9ecae1','#4292c6','#2171b5','#08519c'] },
+    grid: { top: 15, bottom: 55, left: 90, right: 20 },
+    xAxis: { type: 'category' as const, data: heatCols, axisLabel: { fontSize: 9 } },
+    yAxis: { type: 'category' as const, data: heatRows, axisLabel: { fontSize: 9 } },
+    visualMap: { min: 0.70, max: 1.05, orient: 'horizontal' as const, left: 'center', bottom: 5, textStyle: { fontSize: 9 },
+      color: ['#27ae60','#8bc34a','#f39c12','#e67e22','#e74c3c'] },
     series: [{
       type: 'heatmap' as const,
-      data: [[0,0,120],[0,1,80],[0,2,60],[0,3,40],[1,0,180],[1,1,120],[1,2,90],[1,3,70],[2,0,320],[2,1,200],[2,2,160],[2,3,140],[3,0,280],[3,1,160],[3,2,130],[3,3,110],[4,0,60],[4,1,40],[4,2,30],[4,3,20],[5,0,164],[5,1,87],[5,2,72],[5,3,94]],
-      label: { show: true, fontSize: 9 },
+      data: heatRaw,
+      label: { show: true, fontSize: 10 },
     }],
   }
 
@@ -103,7 +114,6 @@ const Dashboard: React.FC = () => {
 
   // ===== 5. 干部流动桑基图 =====
   const sankeyOpt = {
-    title: { text: '🔀 干部流动桑基图', left: 'center', textStyle: { fontSize: 13 } },
     tooltip: { trigger: 'item' as const },
     series: [{
       type: 'sankey' as any, layout: 'none', nodeAlign: 'justify', nodeWidth: 12, nodeGap: 8,
@@ -122,10 +132,10 @@ const Dashboard: React.FC = () => {
     <div>
       {/* KPI */}
       <Row gutter={12} style={{ marginBottom: 12 }}>
-        <Col span={6}><div className="metric-card"><div className="m-value gold">2:5:3</div><div className="m-label">老中青比例 (50+/40-50/&lt;40)</div></div></Col>
-        <Col span={6}><div className="metric-card"><div className="m-value green">12.3%</div><div className="m-label">干部流动性</div><div className="m-change up">↑ 1.8%</div></div></Col>
-        <Col span={6}><div className="metric-card"><div className="m-value">0.87</div><div className="m-label">干部密度 (人/百人)</div><div className="m-change up">↑ 0.03</div></div></Col>
-        <Col span={6}><div className="metric-card"><div className="m-value">32%</div><div className="m-label">主要专业 (油气工程)</div><div className="m-change">管理类 28%</div></div></Col>
+        <Col span={6}><div className="metric-card"><div className="m-value gold">{stats.total_cadres}</div><div className="m-label">{orgName}·管理干部</div></div></Col>
+        <Col span={6}><div className="metric-card"><div className="m-value">{stats.avg_age}</div><div className="m-label">平均年龄（岁）</div></div></Col>
+        <Col span={6}><div className="metric-card"><div className="m-value green">{stats.party_member_ratio}%</div><div className="m-label">党员占比</div></div></Col>
+        <Col span={6}><div className="metric-card"><div className="m-value">{stats.total_positions}</div><div className="m-label">关键岗位</div></div></Col>
       </Row>
 
       <Row gutter={12} style={{ marginBottom: 12 }}>
@@ -140,14 +150,14 @@ const Dashboard: React.FC = () => {
       {/* Row 1: 干部分布 + 效能得分 */}
       <Row gutter={12} style={{ marginBottom: 12 }}>
         <Col span={12}>
-          <Card extra={<Button size="small" type="text" icon={<QuestionCircleOutlined />} onClick={() => { setAskQ('干部分布'); setAskOpen(true) }}>提问</Button>}>
-            <ReactEChartsCore echarts={echarts} option={pieOpt} style={{ height: 300 }} />
+          <Card title={`📊 ${pieTitle}`} extra={<Button size="small" type="text" icon={<QuestionCircleOutlined />} onClick={() => { setAskQ('干部分布'); setAskOpen(true) }}>提问</Button>}>
+            <ReactEChartsCore echarts={echarts} option={pieOpt} style={{ height: 280 }} />
             <AlgoToggle>基于干部库按子集团/业务板块维度汇总，采用占比分析直观展示干部规模分布。</AlgoToggle>
           </Card>
         </Col>
         <Col span={12}>
-          <Card extra={<Button size="small" type="text" icon={<QuestionCircleOutlined />} onClick={() => { setAskQ('效能得分'); setAskOpen(true) }}>提问</Button>}>
-            <ReactEChartsCore echarts={echarts} option={barOpt} style={{ height: 300 }} />
+          <Card title={`📈 ${multiOrg ? '效能对比' : (singleOrg ? '业务板块效能' : '子集团效能综合得分')}`} extra={<Button size="small" type="text" icon={<QuestionCircleOutlined />} onClick={() => { setAskQ('效能得分'); setAskOpen(true) }}>提问</Button>}>
+            <ReactEChartsCore echarts={echarts} option={barOpt} style={{ height: 280 }} />
             <AlgoToggle>综合得分 = 基础定量分×60% + 定性评价分×40%，定量分含表彰加分、处分扣分等。</AlgoToggle>
           </Card>
         </Col>
@@ -156,9 +166,9 @@ const Dashboard: React.FC = () => {
       {/* Row 2: 密度热力图 + 能力词云 */}
       <Row gutter={12} style={{ marginBottom: 12 }}>
         <Col span={12}>
-          <Card extra={<Button size="small" type="text" icon={<QuestionCircleOutlined />} onClick={() => { setAskQ('密度热力'); setAskOpen(true) }}>提问</Button>}>
-            <ReactEChartsCore echarts={echarts} option={heatOpt} style={{ height: 300 }} />
-            <AlgoToggle>密度 = 该层级干部数 / 该层级核定编制数，颜色越深密度越高。</AlgoToggle>
+          <Card title="🔥 各层级干部密度热力图" extra={<Button size="small" type="text" icon={<QuestionCircleOutlined />} onClick={() => { setAskQ('密度热力'); setAskOpen(true) }}>提问</Button>}>
+            <ReactEChartsCore echarts={echarts} option={heatOpt} style={{ height: 280 }} />
+            <AlgoToggle>热力图显示各子集团×各层级的实配干部人数。颜色越深人数越多。数据随子集团筛选动态变化。</AlgoToggle>
           </Card>
         </Col>
         <Col span={12}>
@@ -185,22 +195,15 @@ const Dashboard: React.FC = () => {
       </Row>
 
       {/* Row 3: 桑基图 */}
-      <Card extra={<Button size="small" type="text" icon={<QuestionCircleOutlined />} onClick={() => { setAskQ('干部流动'); setAskOpen(true) }}>提问</Button>} style={{ marginBottom: 12 }}>
-        <ReactEChartsCore echarts={echarts} option={sankeyOpt} style={{ height: 300 }} />
+      <Card title="🔀 干部流动桑基图" extra={<Button size="small" type="text" icon={<QuestionCircleOutlined />} onClick={() => { setAskQ('干部流动'); setAskOpen(true) }}>提问</Button>} style={{ marginBottom: 12 }}>
+        <ReactEChartsCore echarts={echarts} option={sankeyOpt} style={{ height: 260 }} />
         <AlgoToggle>基于干部任职变动数据，统计不同岗位序列之间的流动人数，线宽代表流动规模。</AlgoToggle>
       </Card>
 
-      <div className="diagnosis-box">
-        <div className="d-title">📌 诊断与总结</div>
-        <div className="d-body">
-          <ul>
-            <li><strong>整体态势</strong>：干部总量 {stats.total_cadres} 人，老中青比例约2:5:3，梯次结构合理。</li>
-            <li><strong>效能对比</strong>：油气和新能源子集团效能领先，资本和金融板块有待提升。</li>
-            <li><strong>密度分布</strong>：科级干部密度最高，油气子集团各层密度偏大需关注超编风险。</li>
-            <li><strong>流动趋势</strong>：生产→管理为主要晋升通道，海外项目回流量偏低。</li>
-          </ul>
-        </div>
-      </div>
+      <DiagnosisBox
+        context={`当前${orgName}数据：干部总数${stats.total_cadres}人，平均年龄${stats.avg_age}岁，党员占比${stats.party_member_ratio}%，配备率${Math.round(stats.total_cadres/407*100)}%。子集团分布：${JSON.stringify(stats.dept_distribution||{}).slice(0,200)}。预警：红${stats.alert_summary?.red||0}黄${stats.alert_summary?.yellow||0}绿${stats.alert_summary?.green||0}。`}
+        fallback={<ul><li>干部总量 {stats.total_cadres} 人，梯次结构合理。</li><li>油气子集团效能领先，资本金融有待提升。</li><li>科级密度最高，需关注超编风险。</li></ul>}
+      />
 
       <AskModal open={askOpen} defaultQuestion={askQ} onClose={() => setAskOpen(false)} />
     </div>

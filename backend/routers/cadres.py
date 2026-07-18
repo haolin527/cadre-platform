@@ -22,8 +22,8 @@ def list_cadres(
     page: int = Query(1, ge=1),
     page_size: int = Query(100, ge=1, le=500),
     department: str = Query(None),
-    min_rank: int = Query(None),
-    max_rank: int = Query(None),
+    min_rank: int = Query(None, description="最低职级层级"),
+    max_rank: int = Query(None, description="最高职级层级"),
     keyword: str = Query(None),
     db: Session = Depends(get_db),
 ):

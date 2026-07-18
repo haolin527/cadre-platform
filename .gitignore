@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 *.db
+backend/config.py
 
 # Node
 node_modules/

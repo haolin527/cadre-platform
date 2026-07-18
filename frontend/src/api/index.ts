@@ -56,4 +56,6 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ question, session_id: sessionId }),
     }),
+  // 智能诊断
+  diagnosis: (context: string) => api.ask(`基于以下数据，给出3条简洁的诊断总结（每条一句话，用换行分隔，以- 开头）：${context}`),
 }
