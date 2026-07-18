@@ -1,0 +1,174 @@
+/* ===== 海军蓝+金色主题 ===== */
+:root {
+  --navy: #002B5C;
+  --navy2: #004B93;
+  --gold: #C9A227;
+  --gold2: #E3C566;
+  --bg: #F0F4F9;
+  --ink: #1F2A38;
+  --grey: #8B93A0;
+  --line: #DDE3EA;
+  --red: #B23A48;
+  --green: #3A7D5C;
+  --white: #FFFFFF;
+  --shadow: 0 2px 12px rgba(0,0,0,0.06);
+  --radius: 14px;
+}
+
+body { margin: 0; background: var(--bg); font-family: "PingFang SC","Microsoft YaHei",system-ui,sans-serif; }
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--navy2); border-radius: 8px; }
+
+/* ===== 顶部导航 ===== */
+.ant-layout-header {
+  background: var(--navy) !important;
+  border-bottom: 4px solid var(--gold) !important;
+  padding: 0 16px !important;
+  height: auto !important;
+  min-height: 60px !important;
+  box-shadow: 0 2px 8px rgba(0,43,92,0.2);
+}
+
+/* 菜单 */
+.ant-menu-horizontal {
+  background: transparent !important;
+  border-bottom: none !important;
+}
+.ant-menu-horizontal > .ant-menu-item {
+  color: rgba(255,255,255,0.75) !important;
+  border-radius: 30px !important;
+  margin: 0 2px !important;
+  padding: 0 14px !important;
+  line-height: 34px !important;
+  height: 34px !important;
+  top: 0 !important;
+  border-bottom: none !important;
+  font-weight: 500;
+  font-size: 13px;
+}
+.ant-menu-horizontal > .ant-menu-item:hover {
+  color: #fff !important;
+  background: rgba(255,255,255,0.08) !important;
+}
+.ant-menu-horizontal > .ant-menu-item-selected {
+  color: var(--navy) !important;
+  background: var(--gold2) !important;
+  border: 1px solid var(--gold) !important;
+  font-weight: 600 !important;
+  box-shadow: 0 0 0 2px rgba(201,162,39,0.3);
+}
+.ant-menu-horizontal > .ant-menu-item-selected::after {
+  display: none !important;
+}
+
+/* ===== 卡片 ===== */
+.ant-card {
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow) !important;
+  border: 1px solid var(--line) !important;
+  transition: transform .2s, box-shadow .2s !important;
+}
+.ant-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.06) !important;
+  border-color: var(--navy2) !important;
+}
+.ant-card-head {
+  border-bottom: 1px solid var(--line) !important;
+  min-height: auto !important;
+  padding: 10px 14px !important;
+}
+.ant-card-head-title {
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--navy) !important;
+}
+.ant-card-body { padding: 12px 14px !important; }
+
+/* ===== 统计数值 ===== */
+.ant-statistic-title { font-size: 12px !important; color: var(--grey) !important; }
+.ant-statistic-content { font-size: 26px !important; font-weight: 700 !important; color: var(--navy) !important; }
+
+/* ===== 表格 ===== */
+.ant-table-thead > tr > th {
+  background: #f0f4f9 !important;
+  color: var(--navy) !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  border-bottom: 2px solid var(--line) !important;
+}
+.ant-table-tbody > tr:hover > td { background: #f8faff !important; }
+
+/* ===== 按钮 ===== */
+.ant-btn-primary {
+  background: var(--navy) !important;
+  border-color: var(--navy) !important;
+  box-shadow: none !important;
+}
+.ant-btn-primary:hover { background: var(--navy2) !important; }
+
+/* ===== 选择器/输入框 ===== */
+.ant-select-selector, .ant-input, .ant-input-affix-wrapper {
+  border-radius: 20px !important;
+}
+.ant-tag { border-radius: 30px; }
+
+/* ===== Tab ===== */
+.ant-tabs-nav::before { border-bottom-color: var(--line) !important; }
+
+/* ===== 筛选栏 ===== */
+.filter-bar {
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 13px;
+}
+
+/* ===== 诊断总结 ===== */
+.diagnosis-box {
+  background: linear-gradient(135deg, #f0f6ff, #fafbff);
+  border: 1px solid #d0ddf0;
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-top: 12px;
+}
+.diagnosis-box .d-title { font-weight: 700; color: var(--navy); margin-bottom: 6px; font-size: 14px; }
+.diagnosis-box .d-body { font-size: 13px; line-height: 1.8; color: var(--ink); }
+.diagnosis-box .d-body ul { padding-left: 20px; }
+.diagnosis-box .d-body li { margin-bottom: 4px; }
+
+/* ===== 算法说明 ===== */
+.algo-toggle {
+  margin-top: 6px; font-size: 11px; color: var(--navy2); cursor: pointer;
+  display: flex; align-items: center; gap: 4px; user-select: none;
+}
+.algo-toggle:hover { text-decoration: underline; }
+.algo-content {
+  display: none; background: #f8faff; padding: 8px 12px; border-radius: 8px;
+  font-size: 12px; line-height: 1.6; color: var(--ink);
+  border: 1px solid var(--line); margin-top: 4px;
+}
+.algo-content.open { display: block; }
+
+/* ===== 提问弹窗 ===== */
+.ask-modal .ant-modal-header { border-bottom: 3px solid var(--gold); }
+.ask-modal .ant-modal-title { color: var(--navy); font-weight: 700; }
+
+/* ===== 指标卡 ===== */
+.metric-card {
+  text-align: center; padding: 12px 8px; background: var(--white);
+  border-radius: var(--radius); border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+}
+.metric-card .m-value { font-size: 26px; font-weight: 700; color: var(--navy); }
+.metric-card .m-value.gold { color: var(--gold); }
+.metric-card .m-value.red { color: var(--red); }
+.metric-card .m-value.green { color: var(--green); }
+.metric-card .m-label { font-size: 11px; color: var(--grey); margin-top: 2px; }
+.metric-card .m-change { font-size: 12px; font-weight: 600; margin-top: 2px; }
+.metric-card .m-change.up { color: var(--green); }
+.metric-card .m-change.down { color: var(--red); }
