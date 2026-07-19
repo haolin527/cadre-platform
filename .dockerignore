@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-shm
+*.db-wal
+node_modules/
+frontend/dist/
+.git/
+.idea/
+.vscode/
+demo.html
+*.md
