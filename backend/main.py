@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from database import init_db
+from database import init_db, get_db
 from routers import cadres, search, compare, match, dashboard, ask
 
 FRONTEND_DIR = _os.path.join(_os.path.dirname(__file__), "..", "frontend", "dist")
@@ -39,6 +39,22 @@ app.include_router(ask.router)
 def startup():
     init_db()
     print("✅ 数据库初始化完成")
+
+    # 自动种子数据（Render 等容器环境首次启动时）
+    from models import Cadre
+    db = next(get_db())
+    try:
+        if db.query(Cadre).count() == 0:
+            print("⏳ 数据库为空，开始生成种子数据...")
+            db.close()
+            import seed_data
+            seed_data.main()
+            print("✅ 种子数据生成完成")
+        else:
+            db.close()
+    except Exception as e:
+        db.close()
+        print(f"⚠️ 种子数据检查/生成失败: {e}")
 
 
 @app.get("/api")
